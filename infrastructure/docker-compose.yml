@@ -1,0 +1,46 @@
+networks:
+  wp-network:
+    external: true
+
+services:
+
+  traefik:
+    image: traefik:latest
+    container_name: wp_traefik
+    restart: unless-stopped
+    command:
+      - "--log.level=INFO"
+      - "--providers.docker=true"
+      - "--providers.docker.network=wp-network"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - wp-network
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: wp_mailhog
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+    networks:
+      - wp-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: wp_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_ARBITRARY: 1
+      PMA_PORT: 3306
+    ports:
+      - "8181:80"
+    networks:
+      - wp-network
